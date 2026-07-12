@@ -2,6 +2,8 @@ package org.junit.learnjunit.Services;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.AfterClass;
 import org.junit.Test;
 
 import java.time.Duration;
@@ -24,13 +26,38 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *   <li><strong>assertEquals():</strong> JUnit assertion method that verifies expected and actual values match.</li>
  * </ul>
  *
- * <p><strong>Test Lifecycle Flow:</strong></p>
+ * <p><strong>Complete Test Lifecycle Flow (JUnit 4):</strong></p>
  * <pre>
+ * CLASS LOADING:
+ *   1. setUpClass() is called ONCE (due to @BeforeClass) - static method
+ *
  * FOR EACH test method:
- *   1. setUp() is called (due to @Before)
- *   2. The test method executes
- *   3. tearDown() is called (due to @After)
+ *   2. setUp() is called (due to @Before)
+ *   3. The test method executes
+ *   4. tearDown() is called (due to @After)
+ *
+ * AFTER ALL TESTS:
+ *   5. tearDownClass() is called ONCE (due to @AfterClass) - static method
  * </pre>
+ *
+ * <p><strong>Key Annotations Comparison:</strong></p>
+ * <table border="1">
+ *   <tr>
+ *     <th>Annotation</th><th>Execution Count</th><th>Type</th><th>Use Case</th>
+ *   </tr>
+ *   <tr>
+ *     <td>@BeforeClass</td><td>Once (before all tests)</td><td>static</td><td>Expensive setup: DB connections, file I/O</td>
+ *   </tr>
+ *   <tr>
+ *     <td>@Before</td><td>Before each test</td><td>instance</td><td>Test-specific setup: create objects, reset state</td>
+ *   </tr>
+ *   <tr>
+ *     <td>@After</td><td>After each test</td><td>instance</td><td>Test cleanup: reset state, clear resources</td>
+ *   </tr>
+ *   <tr>
+ *     <td>@AfterClass</td><td>Once (after all tests)</td><td>static</td><td>Expensive cleanup: close DB, release resources</td>
+ *   </tr>
+ * </table>
  *
  * This class tests arithmetic operations of the Calculator class including addition, subtraction,
  * multiplication, and division. Each test validates that the Calculator performs its operations correctly
@@ -56,6 +83,98 @@ public class CalculatorTest {
      * Logged to console for debugging and verification purposes.
      */
     Date date;
+
+    /**
+     * JUnit 4 Class-Level Setup Method - Initializes shared resources ONCE before all tests.
+     *
+     * <p><strong>JUnit 4 @BeforeClass Annotation:</strong></p>
+     * The @BeforeClass annotation indicates this method should be executed ONCE before any test methods
+     * in the class run. This method must be static. It is useful for:
+     * <ul>
+     *   <li>Expensive operations that should only run once (database connection, file opening)</li>
+     *   <li>Initializing shared test data used by all test methods</li>
+     *   <li>Starting application servers or test containers</li>
+     *   <li>Loading configuration or properties files</li>
+     *   <li>Creating static resources that are reused across all tests</li>
+     * </ul>
+     *
+     * <p><strong>Important Requirements:</strong></p>
+     * <ul>
+     *   <li>MUST be declared as <strong>static</strong> method</li>
+     *   <li>Runs ONLY ONCE before all test methods in the class</li>
+     *   <li>No instance variables available (because it's static)</li>
+     *   <li>Paired with @AfterClass for cleanup of shared resources</li>
+     * </ul>
+     *
+     * <p><strong>Execution Frequency:</strong> Runs ONCE before ALL @Test methods</p>
+     *
+     * <p><strong>Difference from @Before:</strong></p>
+     * <pre>
+     * @BeforeClass: Runs 1 time total (saves resources, useful for expensive setup)
+     * @Before:      Runs N times (once per test method)
+     * </pre>
+     *
+     * <p><strong>In this example:</strong></p>
+     * This setUpClass method demonstrates class-level initialization by printing
+     * a startup message showing test class initialization. In real scenarios, you would
+     * establish database connections, initialize application context, etc.
+     *
+     * @see AfterClass
+     */
+    @BeforeClass
+    public static void setUpClass() {
+        System.out.println("========== CalculatorTest Suite Started ==========");
+        System.out.println("Initializing shared resources for all Calculator tests");
+        System.out.println("This runs ONCE before all test methods");
+        System.out.println("================================================");
+    }
+
+    /**
+     * JUnit 4 Class-Level Teardown Method - Cleans up shared resources AFTER all tests complete.
+     *
+     * <p><strong>JUnit 4 @AfterClass Annotation:</strong></p>
+     * The @AfterClass annotation indicates this method should be executed ONCE after all test methods
+     * in the class have completed. This method must be static. It is useful for:
+     * <ul>
+     *   <li>Closing database connections established in @BeforeClass</li>
+     *   <li>Stopping application servers or test containers</li>
+     *   <li>Releasing expensive shared resources</li>
+     *   <li>Logging final test suite statistics</li>
+     *   <li>Cleaning up temporary files or directories</li>
+     * </ul>
+     *
+     * <p><strong>Important Requirements:</strong></p>
+     * <ul>
+     *   <li>MUST be declared as <strong>static</strong> method</li>
+     *   <li>Runs ONLY ONCE after all test methods complete</li>
+     *   <li>Runs even if tests fail or throw exceptions</li>
+     *   <li>No instance variables available (because it's static)</li>
+     *   <li>Paired with @BeforeClass for matching resource management</li>
+     * </ul>
+     *
+     * <p><strong>Execution Frequency:</strong> Runs ONCE after ALL @Test methods complete</p>
+     *
+     * <p><strong>Difference from @After:</strong></p>
+     * <pre>
+     * @AfterClass: Runs 1 time total (cleanup expensive resources)
+     * @After:      Runs N times (once per test method)
+     * </pre>
+     *
+     * <p><strong>In this example:</strong></p>
+     * This tearDownClass method demonstrates class-level cleanup by printing
+     * a completion message showing test suite completion. In real scenarios, you would
+     * close database connections, shutdown servers, and release resources established in @BeforeClass.
+     *
+     * @see BeforeClass
+     */
+    @AfterClass
+    public static void tearDownClass() {
+        System.out.println("================================================");
+        System.out.println("========== CalculatorTest Suite Completed ==========");
+        System.out.println("Releasing shared resources and cleaning up");
+        System.out.println("This runs ONCE after all test methods");
+        System.out.println("====================================================");
+    }
 
     /**
      * JUnit 4 Setup Method - Initializes test fixtures before each test execution.
